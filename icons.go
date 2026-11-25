@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"embed"
+	"image/png"
 
 	"github.com/egoist/mygo/ui"
 	"kero/internal/proto"
@@ -125,4 +127,25 @@ func programColor(pal *palette, p *proto.Pane) ui.Color {
 		return pal.textMuted
 	}
 	return pal.textFaint
+}
+
+//go:embed icons/antigravity-mark.png
+var agyMarkPNG []byte
+
+// agyColorIcon is Antigravity's official mark from Antigravity.app, shown
+// in its own colors while agy runs.
+var agyColorIcon = func() *ui.Bitmap {
+	img, err := png.Decode(bytes.NewReader(agyMarkPNG))
+	if err != nil {
+		panic("kero: antigravity-mark.png: " + err.Error())
+	}
+	return ui.NewBitmap(img)
+}()
+
+func drawProgramIcon(c *ui.Context, pal *palette, p *proto.Pane, size float32) {
+	if p.Status != proto.Exited && p.Agent == "agy" {
+		ui.Image(c, agyColorIcon).Size(size, size).Shrink(0)
+		return
+	}
+	ui.Icon(c, programIcon(p)).Size(size, size).TextColor(programColor(pal, p)).Shrink(0)
 }

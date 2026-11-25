@@ -593,7 +593,7 @@ func (a *App) sessionRow(c *ui.Context, pal *palette, s *proto.Session, n *int) 
 		if detailed {
 			size = 16
 		}
-		ui.Icon(c, programIcon(&s.Pane)).Size(size, size).TextColor(programColor(pal, &s.Pane)).Shrink(0)
+		drawProgramIcon(c, pal, &s.Pane, size)
 		name := func() {
 			name := ui.Text(c, s.DisplayName(a.set.SessionName)).FontSize(13.5).SingleLine().Ellipsis("…").Shrink(1).MinWidth(0).TextColor(pal.text)
 			if s.Unread {
@@ -757,7 +757,7 @@ func (a *App) paneRow(c *ui.Context, pal *palette, s *proto.Session, p *proto.Pa
 		}
 	})
 	row.Children(func() {
-		ui.Icon(c, programIcon(p)).Size(13, 13).TextColor(programColor(pal, p)).Shrink(0)
+		drawProgramIcon(c, pal, p, 13)
 		name := ui.Text(c, p.PaneName()).FontSize(12.5).SingleLine().Ellipsis("…").Shrink(1).MinWidth(0).TextColor(pal.textMuted)
 		if focused || p.Unread {
 			name.TextColor(pal.text)
