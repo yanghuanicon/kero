@@ -409,6 +409,9 @@ func (p *Pane) PaneName() string {
 		if t := CleanTitle(p.Title); t != "" && !looksLikePath(t) {
 			return t
 		}
+		if name, ok := AgentNames[p.Agent]; ok {
+			return name
+		}
 		return p.Process
 	}
 	if p.Shell != "" {
@@ -470,6 +473,9 @@ func (s *Session) DisplayName(from string) string {
 			return t
 		}
 		if p.Agent != "" {
+			if name, ok := AgentNames[p.Agent]; ok {
+				return name
+			}
 			return p.Agent
 		}
 	}

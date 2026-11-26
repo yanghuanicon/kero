@@ -55,3 +55,14 @@ func TestDirName(t *testing.T) {
 		t.Errorf("pane named %q", got)
 	}
 }
+
+func TestAgentDisplayNameFallback(t *testing.T) {
+	p := Pane{ID: "a", Process: "agy", Agent: "agy"}
+	if got := p.PaneName(); got != "Antigravity" {
+		t.Fatalf("PaneName() = %q, want Antigravity", got)
+	}
+	s := Session{Pane: p, Panes: []Pane{p}, Lead: "a", Focus: "a"}
+	if got := s.DisplayName(NameFocused); got != "Antigravity" {
+		t.Fatalf("DisplayName() = %q, want Antigravity", got)
+	}
+}
