@@ -65,4 +65,19 @@ func TestAgentDisplayNameFallback(t *testing.T) {
 	if got := s.DisplayName(NameFocused); got != "Antigravity" {
 		t.Fatalf("DisplayName() = %q, want Antigravity", got)
 	}
+	p.AgentTitle = "终端二开"
+	s.Pane, s.Panes[0] = p, p
+	if got := s.DisplayName(NameFocused); got != "终端二开" {
+		t.Fatalf("DisplayName() = %q, want 终端二开", got)
+	}
+	claude := Pane{ID: "c", Process: "claude", Agent: "claude", Title: "Claude Code", AgentTitle: "视频分片排查"}
+	sc := Session{Pane: claude, Panes: []Pane{claude}, Lead: "c", Focus: "c"}
+	if got := sc.DisplayName(NameFocused); got != "视频分片排查" {
+		t.Fatalf("DisplayName() = %q, want 视频分片排查 over generic Claude Code", got)
+	}
+	codex := Pane{ID: "x", Process: "codex", Agent: "codex", Title: "分析截图问题 | codex"}
+	sx := Session{Pane: codex, Panes: []Pane{codex}, Lead: "x", Focus: "x"}
+	if got := sx.DisplayName(NameFocused); got != "分析截图问题" {
+		t.Fatalf("DisplayName() = %q, want 分析截图问题", got)
+	}
 }

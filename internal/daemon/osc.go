@@ -404,7 +404,18 @@ func (s *pane) fromRecords() {
 	case pick("working") != nil:
 		r := pick("working")
 		s.setStatus(proto.Working)
-		s.info.Message, s.info.Kind, s.info.Progress = r.Msg, "", r.Progress
+		if r.App == "antigravity" && r.Msg != "" {
+			if t := titleLine(r.Msg); t != s.info.AgentTitle {
+				s.info.AgentTitle = t
+				s.d.save()
+			}
+			// Antigravity sends the conversation title in working's msg;
+			// keep Message empty so the second line shows LastReply instead
+			// of repeating the title.
+			s.info.Message, s.info.Kind, s.info.Progress = "", "", r.Progress
+		} else {
+			s.info.Message, s.info.Kind, s.info.Progress = r.Msg, "", r.Progress
+		}
 	case pick("error") != nil:
 		r := pick("error")
 		s.setStatus(proto.Failed)
@@ -419,6 +430,10 @@ func (s *pane) fromRecords() {
 			if !viewed {
 				s.info.Unread = true
 			}
+		}
+		if reply := cleanMarkdownLine(r.Msg); reply != "" && reply != s.info.LastReply {
+			s.info.LastReply = reply
+			s.d.save()
 		}
 		s.info.Message, s.info.Kind, s.info.Progress = r.Msg, "", -1
 	default: // idle

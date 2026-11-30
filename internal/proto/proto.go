@@ -183,6 +183,13 @@ type Pane struct {
 	// Message is the last notification's text, while Waiting, or what a
 	// program reported with its status.
 	Message string `json:"message,omitempty"`
+	// AgentTitle is the conversation title reported or read for the
+	// pane's coding agent (e.g. agy OSC 7501 title, Claude /rename or
+	// last-prompt).
+	AgentTitle string `json:"agentTitle,omitempty"`
+	// LastReply is the latest assistant reply summary for the pane's
+	// coding agent, kept across user input until replaced by a newer reply.
+	LastReply string `json:"lastReply,omitempty"`
 	// Kind is what a program waits for (OSC 7501): permission, question
 	// or auth.
 	Kind string `json:"kind,omitempty"`
@@ -406,6 +413,12 @@ func (p *Pane) PaneName() string {
 		return URLHost(p.URL)
 	}
 	if p.Process != "" {
+		if t := CleanAgentTitle(p.Title, p.Agent); t != "" && !looksLikePath(t) {
+			return t
+		}
+		if t := strings.TrimSpace(p.AgentTitle); t != "" {
+			return t
+		}
 		if t := CleanTitle(p.Title); t != "" && !looksLikePath(t) {
 			return t
 		}
@@ -469,6 +482,12 @@ func (s *Session) DisplayName(from string) string {
 		}
 	}
 	if p.Process != "" {
+		if t := CleanAgentTitle(p.Title, p.Agent); t != "" && !looksLikePath(t) {
+			return t
+		}
+		if t := strings.TrimSpace(p.AgentTitle); t != "" {
+			return t
+		}
 		if t := CleanTitle(p.Title); t != "" && !looksLikePath(t) {
 			return t
 		}
@@ -500,6 +519,26 @@ func (s *Session) hasTerminal() bool {
 		}
 	}
 	return false
+}
+
+// CleanAgentTitle normalizes a terminal window title for a coding agent:
+// strips leading spinners, trims trailing "| codex" suffixes, and returns ""
+// when the title only repeats the generic agent name so AgentTitle can take
+// precedence.
+func CleanAgentTitle(t, agent string) string {
+	t = CleanTitle(t)
+	if t == "" {
+		return ""
+	}
+	if agent == "codex" {
+		if base, suffix, ok := strings.Cut(t, " | "); ok && strings.EqualFold(strings.TrimSpace(suffix), "codex") {
+			t = strings.TrimSpace(base)
+		}
+	}
+	if agent != "" && (strings.EqualFold(t, agent) || strings.EqualFold(t, AgentNames[agent])) {
+		return ""
+	}
+	return t
 }
 
 // CleanTitle strips the status glyphs agents put before their titles:

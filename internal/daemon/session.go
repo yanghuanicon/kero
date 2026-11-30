@@ -355,6 +355,8 @@ func (s *pane) tick(now time.Time) bool {
 		if s.info.AgentSession != nil {
 			s.d.noteEnded(s)
 			s.info.AgentSession = nil
+			s.info.AgentTitle = ""
+			s.info.LastReply = ""
 			s.d.save()
 		}
 	}

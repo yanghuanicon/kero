@@ -77,6 +77,7 @@ type Daemon struct {
 	theme    atomic.Pointer[terminal.Theme]
 	git      *gitFollow
 	convs    convStore
+	meta     agentMetaStore
 	net      *listeners
 	changeCh chan struct{}
 	saveCh   chan struct{}
@@ -404,6 +405,9 @@ func (d *Daemon) tickLoop() {
 			if s.tick(now) {
 				changed = true
 			}
+		}
+		if d.meta.refresh(panes, now) {
+			changed = true
 		}
 		if changed {
 			d.changed()

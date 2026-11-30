@@ -776,12 +776,22 @@ func (a *App) paneRow(c *ui.Context, pal *palette, s *proto.Session, p *proto.Pa
 func rowDetail(s *proto.Session, g *proto.GitInfo, dir string) (line string, msg bool) {
 	if s.Message != "" {
 		// A notification's text can run over lines: the row has one.
-		return strings.Join(strings.Fields(s.Message), " "), true
+		return cleanSidebarText(s.Message), true
+	}
+	if s.LastReply != "" {
+		return s.LastReply, true
 	}
 	if g != nil {
 		return gitSummary(g), false
 	}
 	return dir, false
+}
+
+func cleanSidebarText(s string) string {
+	s = strings.TrimLeft(strings.TrimSpace(s), "#>-*• ")
+	s = strings.ReplaceAll(s, "**", "")
+	s = strings.ReplaceAll(s, "`", "")
+	return strings.Join(strings.Fields(s), " ")
 }
 
 // renameStarted keeps a rename from ending in the frame it began in,
